@@ -1,0 +1,21 @@
+{
+  "name": "@uinaf/wax-canary-npm",
+  "version": "0.1.0",
+  "description": "Public npm installation fixture for Wax release trials",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uinaf/wax-canary-npm.git"
+  },
+  "type": "module",
+  "exports": "./index.js",
+  "files": ["index.js"],
+  "scripts": {
+    "prepack": "node --check index.js",
+    "test": "node trial.js"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

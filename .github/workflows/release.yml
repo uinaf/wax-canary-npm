@@ -1,0 +1,113 @@
+name: Record the owner-approved npm package
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+concurrency:
+  group: record-first-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - &engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: uinaf/wax
+          ref: 3f1bac5f15257e52a6aa351ae1a1f8f70d032915
+          persist-credentials: false
+      - &mise
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        with:
+          version: 2026.12.17
+      - run: mise run first
+      - &original
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: 52157843854
+          artifact-ids: 17993864964
+          merge-multiple: true
+          path: original
+          github-token: ${{ github.token }}
+      - run: test/first/.blood/first inspect
+
+  record:
+    if: github.repository_id == '1514157223' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - *engine
+      - *mise
+      - run: blood build --release -o .blood/first
+        working-directory: test/first
+      - *original
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: project
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: README.md
+          sparse-checkout-cone-mode: false
+      - run: test/first/.blood/first plan draft
+        env: &auth
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: draft-intent
+          path: draft-intent.json
+          if-no-files-found: error
+      - run: test/first/.blood/first apply draft
+        env: *auth
+      - run: test/first/.blood/first plan tag
+        env: *auth
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tag-intent
+          path: tag-intent.json
+          if-no-files-found: error
+      - run: test/first/.blood/first apply tag
+        env: *auth
+      - run: test/first/.blood/first plan publish
+        env: *auth
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publish-intent
+          path: publish-intent.json
+          if-no-files-found: error
+      - run: test/first/.blood/first apply publish
+        env: *auth
+
+  inspect:
+    needs: record
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - run: gh release verify v0.1.0 -R uinaf/wax-canary-npm
+        env: *auth
+
+  result:
+    needs: [qualify, record, inspect]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require matching registry bytes
+        if: needs.qualify.result != 'success'
+        run: "false"
+      - name: Require the immutable release on main
+        if: github.event_name == 'push' && (needs.record.result != 'success' || needs.inspect.result != 'success')
+        run: "false"

@@ -15,3 +15,16 @@ Run `npm test` with Node 26. The trial packs the module, checks its integrity, i
 The [workflow](.github/workflows/verify.yml) has no publishing permissions. A local installation does not establish registry provenance.
 
 The owner approved [0.1.0](https://www.npmjs.com/package/@uinaf/wax-canary-npm/v/0.1.0) through npm staged publishing. It has no OIDC provenance. Its GitHub tag must point to the [original source](https://github.com/uinaf/wax-canary-npm/commit/0ad01c9ebff0be4a8b317e99e851f520308d7ea3).
+
+## Check the trusted publisher
+
+Run these commands in an empty directory with Node 26:
+
+```sh
+npm init -y
+npm install --ignore-scripts @uinaf/wax-canary-npm@0.2.0
+npm audit signatures
+node --input-type=module -e 'import { fixture, packageName } from "@uinaf/wax-canary-npm"; console.log(fixture, packageName)'
+```
+
+Expect one verified registry signature and one verified provenance attestation. The consumer must print `uinaf/wax-canary-npm @uinaf/wax-canary-npm`. Compare the source on [npm](https://www.npmjs.com/package/@uinaf/wax-canary-npm/v/0.2.0) with the [release commit](https://github.com/uinaf/wax-canary-npm/commit/c5c2758d4a770a16211d227fc9e41f69d89be1ea).

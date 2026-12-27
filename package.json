@@ -17,5 +17,5 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "packageManager": "pnpm@10.28.0"
+  "packageManager": "pnpm@12.31.0"
 }

@@ -1,5 +1,5 @@
-import manifest from "./package.json" with { type: "json" };
+import { createRequire } from "node:module";
 
 export const fixture = "uinaf/wax-canary-npm";
 export const packageName = `@${fixture}`;
-export const version = manifest.version;
+export const version = createRequire(import.meta.url)("./package.json").version;

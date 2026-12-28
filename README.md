@@ -3,12 +3,12 @@
 `@uinaf/wax-canary-npm` is a public installation fixture for [Wax](https://github.com/uinaf/wax/issues/40). It contains no runtime dependencies.
 
 ```js
-import { fixture, packageName } from "@uinaf/wax-canary-npm";
+import { fixture, packageName, version } from "@uinaf/wax-canary-npm";
 
-console.log(fixture, packageName);
+console.log(fixture, packageName, version);
 ```
 
-`fixture` identifies the GitHub repository. `packageName` includes the npm scope prefix.
+`fixture` identifies the GitHub repository. `packageName` includes the npm scope prefix. `version` reads the installed package manifest so a consumer can check which release it loaded.
 
 Run `npm test` with Node 26. The trial packs the module, checks its integrity, installs the tarball offline and imports it from an empty consumer. It rejects a changed tarball.
 

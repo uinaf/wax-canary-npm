@@ -23,8 +23,8 @@ try {
   execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", archive], { cwd: consumer });
   const manifest = JSON.parse(readFileSync(join(consumer, "node_modules/@uinaf/wax-canary-npm/package.json")));
   assert.equal(manifest.version, packed.version);
-  const result = execFileSync(process.execPath, ["--input-type=module", "-e", 'import { fixture, packageName } from "@uinaf/wax-canary-npm"; console.log(JSON.stringify([fixture, packageName]))'], { cwd: consumer, env: {}, encoding: "utf8" });
-  assert.deepEqual(JSON.parse(result), ["uinaf/wax-canary-npm", manifest.name]);
+  const result = execFileSync(process.execPath, ["--input-type=module", "-e", 'import { fixture, packageName, version } from "@uinaf/wax-canary-npm"; console.log(JSON.stringify([fixture, packageName, version]))'], { cwd: consumer, env: {}, encoding: "utf8" });
+  assert.deepEqual(JSON.parse(result), ["uinaf/wax-canary-npm", manifest.name, packed.version]);
   const evidence = JSON.stringify({ name: packed.name, version: packed.version, integrity: packed.integrity, install: "offline" });
   writeFileSync("dist/trial.json", `${evidence}\n`);
   console.log(evidence);

@@ -1,6 +1,6 @@
 # Wax npm canary
 
-`@uinaf/wax-canary-npm` is a public installation fixture for [Wax](https://github.com/uinaf/wax/issues/40). It contains no runtime dependencies.
+`@uinaf/wax-canary-npm` is a public installation fixture for [Wax](https://github.com/uinaf/wax/issues/40). It contains no runtime dependencies. [`@uinaf/wax-canary-npm-consumer`](consumer/README.md) depends on it. Both packages are released together under one version, after an approval in GitHub.
 
 ```js
 import { fixture, packageName, version } from "@uinaf/wax-canary-npm";
@@ -10,7 +10,7 @@ console.log(fixture, packageName, version);
 
 `fixture` identifies the GitHub repository. `packageName` includes the npm scope prefix. `version` reads the installed package manifest so a consumer can check which release it loaded.
 
-Run `npm test` with the Node version in [.node-version](.node-version). The trial packs the module, checks its integrity, installs the tarball offline and imports it from an empty consumer. It rejects a changed tarball.
+Run `npm test` with the Node version in [.node-version](.node-version). The trial packs both packages, checks their digests, installs the tarballs offline and imports them from an empty project.
 
 The [workflow](.github/workflows/verify.yml) has no publishing permissions. A local installation does not establish registry provenance.
 

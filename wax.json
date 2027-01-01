@@ -12,7 +12,8 @@
       "notes": "commits",
       "manifest": "",
       "assets": [],
-      "package": "@uinaf/wax-canary-npm",
+      "package": "",
+      "packages": ["@uinaf/wax-canary-npm", "@uinaf/wax-canary-npm-consumer"],
       "destination": ""
     }
   ]

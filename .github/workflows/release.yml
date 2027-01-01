@@ -4,20 +4,80 @@ on:
     branches: [main]
 
 permissions: {}
-concurrency:
-  group: main-${{ github.repository }}
-  cancel-in-progress: false
-  queue: max
 
+# No workflow-level concurrency: a run that waits for approval would block every later run.
 jobs:
   verify:
     permissions:
       contents: read
     uses: ./.github/workflows/verify.yml
 
-  release:
+  plan:
     needs: verify
+    permissions:
+      contents: read
+    uses: uinaf/.github/.github/workflows/plan-track.yml@256eefd9139c7d12c51c72d16e3616e06e17874f # v6.11.0
+    with:
+      npm: true
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      package-id: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - id: pack
+        run: |
+          node pack.js payload
+          node trial.js payload
+          digest=$(sha512sum payload/SHA512SUMS | cut -d ' ' -f 1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ github.run_attempt }}
+          path: payload
+          if-no-files-found: error
+
+  approve:
+    needs: [plan, build]
+    if: needs.plan.outputs.version != ''
+    permissions:
+      actions: read
+      contents: read
+    uses: uinaf/.github/.github/workflows/approve-release.yml@256eefd9139c7d12c51c72d16e3616e06e17874f # v6.11.0
+    with:
+      environment: release-approval
+      version: ${{ needs.plan.outputs.version }}
+      notes-id: ${{ needs.plan.outputs.notes-id }}
+
+  publish:
+    needs: [plan, build, approve]
+    if: needs.plan.outputs.version != ''
     permissions:
       contents: write
       id-token: write
-    uses: uinaf/.github/.github/workflows/publish-npm.yml@08d699dd2c62e326e87ef0180515dcdd26755381 # v6.3.2
+    uses: uinaf/.github/.github/workflows/publish-npm.yml@256eefd9139c7d12c51c72d16e3616e06e17874f # v6.11.0
+    with:
+      policy: ${{ needs.plan.outputs.policy }}
+      notes-id: ${{ needs.plan.outputs.notes-id }}
+      package-id: ${{ needs.build.outputs.package-id }}
+      binding: ${{ needs.plan.outputs.binding }}
+      version: ${{ needs.plan.outputs.version }}
+      previous: ${{ needs.plan.outputs.previous }}
+      notes-digest: ${{ needs.plan.outputs.notes-digest }}
+      digest: ${{ needs.build.outputs.digest }}

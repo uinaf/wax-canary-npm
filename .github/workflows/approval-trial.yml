@@ -1,0 +1,28 @@
+# Shows that a newer merge replaces a run that waits for approval. Publishes nothing.
+name: Approval trial
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/approval-trial.yml
+      - .github/approval-trial.md
+
+permissions: {}
+
+jobs:
+  approve:
+    permissions:
+      actions: read
+      contents: read
+    uses: uinaf/.github/.github/workflows/approve-release.yml@9b729b66d30812dccc4e54f4b870e1395349552b # v6.9.0
+    with:
+      environment: release-approval
+      version: trial
+
+  approved:
+    needs: approve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: echo "Approved. This trial publishes nothing."

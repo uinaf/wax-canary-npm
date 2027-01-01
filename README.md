@@ -10,7 +10,7 @@ console.log(fixture, packageName, version);
 
 `fixture` identifies the GitHub repository. `packageName` includes the npm scope prefix. `version` reads the installed package manifest so a consumer can check which release it loaded.
 
-Run `npm test` with Node 26. The trial packs the module, checks its integrity, installs the tarball offline and imports it from an empty consumer. It rejects a changed tarball.
+Run `npm test` with the Node version in [.node-version](.node-version). The trial packs the module, checks its integrity, installs the tarball offline and imports it from an empty consumer. It rejects a changed tarball.
 
 The [workflow](.github/workflows/verify.yml) has no publishing permissions. A local installation does not establish registry provenance.
 
@@ -18,13 +18,13 @@ The owner approved [0.1.0](https://www.npmjs.com/package/@uinaf/wax-canary-npm/v
 
 ## Check the trusted publisher
 
-Run these commands in an empty directory with Node 26:
+Run these commands in an empty directory with the Node version in [.node-version](.node-version):
 
 ```sh
 npm init -y
-npm install --ignore-scripts @uinaf/wax-canary-npm@0.2.0
+npm install --ignore-scripts @uinaf/wax-canary-npm@latest
 npm audit signatures
 node --input-type=module -e 'import { fixture, packageName } from "@uinaf/wax-canary-npm"; console.log(fixture, packageName)'
 ```
 
-Expect one verified registry signature and one verified provenance attestation. The consumer must print `uinaf/wax-canary-npm @uinaf/wax-canary-npm`. Compare the source on [npm](https://www.npmjs.com/package/@uinaf/wax-canary-npm/v/0.2.0) with the [release commit](https://github.com/uinaf/wax-canary-npm/commit/c5c2758d4a770a16211d227fc9e41f69d89be1ea).
+Expect one verified registry signature and one verified provenance attestation. The consumer must print `uinaf/wax-canary-npm @uinaf/wax-canary-npm`. Compare the source on [npm](https://www.npmjs.com/package/@uinaf/wax-canary-npm) with the [release](https://github.com/uinaf/wax-canary-npm/releases) for the installed version.

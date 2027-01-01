@@ -28,3 +28,5 @@ node --input-type=module -e 'import { fixture, packageName, version } from "@uin
 ```
 
 Expect one verified registry signature and one verified provenance attestation. The consumer must print `uinaf/wax-canary-npm @uinaf/wax-canary-npm <version>`. Compare the source on [npm](https://www.npmjs.com/package/@uinaf/wax-canary-npm) and the [releases](https://github.com/uinaf/wax-canary-npm/releases) for that version.
+
+Version 0.4.0 stopped halfway and was skipped. npm has it only for `@uinaf/wax-canary-npm`. Use a newer version.

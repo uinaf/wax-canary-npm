@@ -1,0 +1,20 @@
+{
+  "name": "@uinaf/wax-canary-npm-consumer",
+  "version": "0.1.0",
+  "description": "Public npm fixture for Wax group releases. It depends on @uinaf/wax-canary-npm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uinaf/wax-canary-npm.git",
+    "directory": "consumer"
+  },
+  "type": "module",
+  "exports": "./index.js",
+  "files": ["index.js"],
+  "dependencies": {
+    "@uinaf/wax-canary-npm": "0.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

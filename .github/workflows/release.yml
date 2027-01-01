@@ -16,7 +16,7 @@ jobs:
     needs: verify
     permissions:
       contents: read
-    uses: uinaf/.github/.github/workflows/plan-track.yml@2d2b72408db6499f30bc6e914eb7d5af9b8e3cc9 # v6.10.0
+    uses: uinaf/.github/.github/workflows/plan-track.yml@256eefd9139c7d12c51c72d16e3616e06e17874f # v6.11.0
     with:
       npm: true
 
@@ -59,7 +59,7 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: uinaf/.github/.github/workflows/approve-release.yml@2d2b72408db6499f30bc6e914eb7d5af9b8e3cc9 # v6.10.0
+    uses: uinaf/.github/.github/workflows/approve-release.yml@256eefd9139c7d12c51c72d16e3616e06e17874f # v6.11.0
     with:
       environment: release-approval
       version: ${{ needs.plan.outputs.version }}
@@ -71,7 +71,7 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    uses: uinaf/.github/.github/workflows/publish-npm.yml@2d2b72408db6499f30bc6e914eb7d5af9b8e3cc9 # v6.10.0
+    uses: uinaf/.github/.github/workflows/publish-npm.yml@256eefd9139c7d12c51c72d16e3616e06e17874f # v6.11.0
     with:
       policy: ${{ needs.plan.outputs.policy }}
       notes-id: ${{ needs.plan.outputs.notes-id }}

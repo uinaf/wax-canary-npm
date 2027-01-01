@@ -24,7 +24,7 @@ Run these commands in an empty directory with the Node version in [.node-version
 npm init -y
 npm install --ignore-scripts @uinaf/wax-canary-npm@latest
 npm audit signatures
-node --input-type=module -e 'import { fixture, packageName } from "@uinaf/wax-canary-npm"; console.log(fixture, packageName)'
+node --input-type=module -e 'import { fixture, packageName, version } from "@uinaf/wax-canary-npm"; console.log(fixture, packageName, version)'
 ```
 
-Expect one verified registry signature and one verified provenance attestation. The consumer must print `uinaf/wax-canary-npm @uinaf/wax-canary-npm`. Compare the source on [npm](https://www.npmjs.com/package/@uinaf/wax-canary-npm) with the [release](https://github.com/uinaf/wax-canary-npm/releases) for the installed version.
+Expect one verified registry signature and one verified provenance attestation. The consumer must print `uinaf/wax-canary-npm @uinaf/wax-canary-npm <version>`. Compare the source on [npm](https://www.npmjs.com/package/@uinaf/wax-canary-npm) and the [releases](https://github.com/uinaf/wax-canary-npm/releases) for that version.

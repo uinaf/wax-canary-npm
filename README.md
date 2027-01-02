@@ -22,11 +22,19 @@ Run these commands in an empty directory with the Node version in [.node-version
 
 ```sh
 npm init -y
-npm install --ignore-scripts @uinaf/wax-canary-npm@latest
+npm install --ignore-scripts @uinaf/wax-canary-npm@latest @uinaf/wax-canary-npm-consumer@latest
 npm audit signatures
-node --input-type=module -e 'import { fixture, packageName, version } from "@uinaf/wax-canary-npm"; console.log(fixture, packageName, version)'
+node --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import * as base from "@uinaf/wax-canary-npm";
+import * as consumer from "@uinaf/wax-canary-npm-consumer";
+
+assert.equal(consumer.version, base.version);
+assert.equal(consumer.dependency, base.version);
+console.log(base.packageName, consumer.packageName, base.version);
+JS
 ```
 
-Expect one verified registry signature and one verified provenance attestation. The consumer must print `uinaf/wax-canary-npm @uinaf/wax-canary-npm <version>`. Compare the source on [npm](https://www.npmjs.com/package/@uinaf/wax-canary-npm) and the [releases](https://github.com/uinaf/wax-canary-npm/releases) for that version.
+Expect two verified registry signatures and two verified provenance attestations. The script prints both package names and their shared version. Check that the [base](https://www.npmjs.com/package/@uinaf/wax-canary-npm) and [consumer](https://www.npmjs.com/package/@uinaf/wax-canary-npm-consumer) point to the same commit as the [GitHub release](https://github.com/uinaf/wax-canary-npm/releases).
 
 Version 0.4.0 stopped halfway and was skipped. npm has it only for `@uinaf/wax-canary-npm`. Use a newer version.

@@ -5,7 +5,11 @@ on:
 
 permissions: {}
 
-# No workflow-level concurrency: a run that waits for approval would block every later run.
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   verify:
     permissions:
@@ -53,20 +57,8 @@ jobs:
           path: payload
           if-no-files-found: error
 
-  approve:
-    needs: [plan, build]
-    if: needs.plan.outputs.version != ''
-    permissions:
-      actions: read
-      contents: read
-    uses: uinaf/.github/.github/workflows/approve-release.yml@f54b79c0d49ae7890d6f5daf7ae871077ad02732 # v6.13.0
-    with:
-      environment: release-approval
-      version: ${{ needs.plan.outputs.version }}
-      notes-id: ${{ needs.plan.outputs.notes-id }}
-
   publish:
-    needs: [plan, build, approve]
+    needs: [plan, build]
     if: needs.plan.outputs.version != ''
     permissions:
       contents: write

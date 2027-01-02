@@ -1,6 +1,6 @@
 # Wax npm canary
 
-`@uinaf/wax-canary-npm` is a public installation fixture for [Wax](https://github.com/uinaf/wax/issues/40). It contains no runtime dependencies. [`@uinaf/wax-canary-npm-consumer`](consumer/README.md) depends on it. Both packages are released together under one version, after an approval in GitHub.
+`@uinaf/wax-canary-npm` is a public installation fixture for [Wax](https://github.com/uinaf/wax/issues/40). It contains no runtime dependencies. [`@uinaf/wax-canary-npm-consumer`](consumer/README.md) depends on it. When Wax plans a release on `main`, the [workflow](.github/workflows/release.yml) automatically publishes both packages under one version.
 
 ```js
 import { fixture, packageName, version } from "@uinaf/wax-canary-npm";
